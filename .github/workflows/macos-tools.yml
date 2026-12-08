@@ -6,15 +6,15 @@ name: macOS tools
 on:
   push:
     branches: [macos-tools]
-env:
-  TOOLS: nasm sjasmplus z88dk
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
+        tool: [nasm, sjasmplus, z88dk, djgpp, openwatcom]
         runner: [macos-15-intel, macos-15]
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - name: Homebrew's tools
@@ -26,10 +26,12 @@ jobs:
           done
           for p in bison flex m4 texinfo perl; do echo "$(brew --prefix $p)/bin" >> "$GITHUB_PATH"; done
       - name: Build
-        run: scripts/ride51-tools/build.sh $TOOLS
+        run: scripts/ride51-tools/build.sh ${{ matrix.tool }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: tools-${{ matrix.runner }}
-          path: build/ride51-tools/*.tar.xz*
+          name: ${{ matrix.tool }}-${{ matrix.runner }}
+          path: |
+            build/ride51-tools/*.tar.xz*
+            build/ride51-tools/*.log
           if-no-files-found: ignore
