@@ -24,6 +24,7 @@ rm "$WORK/ow-src.tgz"
 export OWROOT="$WORK/open-watcom-v2-$VERSION-Build"
 export OWTOOLS=CLANG OWDOCBUILD=0 OWNOWGML=1 OWDISTRBUILD=0 OWOBJDIR=binbuild
 cd "$OWROOT"
+set +u   # its scripts read variables that may be unset
 . ./cmnvars.sh
 {
     mkdir -p "build/$OWOBJDIR" "bld/wmake/$OWOBJDIR" "bld/builder/$OWOBJDIR" &&
@@ -32,6 +33,7 @@ cd "$OWROOT"
     (cd bld && builder boot && builder rel)
 } > "$WORK/build.log" 2>&1 ||
     { cp "$WORK/build.log" "$OUT/openwatcom-build.log"; tail -60 "$WORK/build.log"; exit 1; }
+set -u
 test -x "rel/$BIN/wcl"
 cp -R "rel/$BIN" "$STAGE/"
 static_check "$STAGE/$BIN"/*
