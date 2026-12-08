@@ -69,6 +69,9 @@ case "$HOST" in
     macos-*)
         sed -i 's/configure --enable-fat /configure --disable-assembly /' script/12.2.0
         grep -q 'configure --disable-assembly ' script/12.2.0
+        # nor Homebrew's isl and zstd (/usr/local, searched on Intel), which Linux's lacks
+        sed -i 's/^\( *\)--disable-plugin \\$/&\n\1--without-isl --without-zstd \\/' script/12.2.0
+        grep -q -- '--without-isl --without-zstd' script/12.2.0
         sed -i 's/^           --disable-nls \\$/&\n           --with-system-zlib \\/' script/12.2.0
         grep -q '^           --with-system-zlib \\$' script/12.2.0
         sed -i "/^PATH=.* sh unpack-gcc.sh /a (cd \$BUILDDIR/gnu/gcc-12.* \&\& patch -p1 < $RECIPES/patches/gcc12-cxx-headers-first.patch) || exit 1" \
