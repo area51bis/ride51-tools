@@ -61,6 +61,13 @@ cd "$SCRIPT"
 # build runs a helper it cannot find under musl, and no program here uses them
 sed -i 's/^if \[ "\$CC" == "gcc" \]; then$/if false; then/' script/12.2.0
 grep -q '^if false; then$' script/12.2.0
+# on macOS, binutils' own zlib takes the SDK for a Mac before OS X (it defines fdopen
+# away): the system's is used
+case "$HOST" in
+    macos-*)
+        sed -i 's/^           --disable-nls \\$/&\n           --with-system-zlib \\/' script/12.2.0
+        grep -q '^           --with-system-zlib \\$' script/12.2.0 ;;
+esac
 PATH="$WORK/static-bin:$PATH" DJGPP_PREFIX="$STAGE" ENABLE_LANGUAGES=c,c++ \
     MAKEFLAGS=-j"$(nproc)" ./build-djgpp.sh 12.2.0 > "$WORK/build.log" 2>&1 ||
     { cp "$WORK/build.log" "$OUT/djgpp-build.log"; tail -60 "$WORK/build.log"; exit 1; }
