@@ -54,6 +54,9 @@ if ! grep -q "^SDCC_VERSION[[:space:]]*= $SDCC_REVISION\$" Makefile; then
     echo "z88dk $VERSION does not build SDCC r$SDCC_REVISION" >&2
     exit 1
 fi
+# z88dk-zx81bas is left out (see above): not built at all
+sed -i 's| bin/z88dk-zx81bas$(EXESUFFIX)||' Makefile
+grep -qF ' bin/z88dk-zx81bas$(EXESUFFIX) ' Makefile && exit 1
 # where the Makefile looks for the tarball before fetching it itself
 cp "$WORK/zsdcc.tgz" "zsdcc_r${SDCC_REVISION}_src.tar.gz"
 use_libcxx   # z80asm's C++17
@@ -63,7 +66,6 @@ export git_rev="v$VERSION" git_count=0
 PATH="$WORK/static-bin:$PATH" MAKE_CONCURRENCY=-j"$(nproc)" CC=cc-static CXX=cxx-static \
     LDFLAGS="$STATIC" BUILD_SDCC=1 BUILD_SDCC_HTTP=1 \
     ./build.sh -l > "$WORK/build.log" 2>&1 || { tail -40 "$WORK/build.log"; exit 1; }
-rm -f bin/z88dk-zx81bas
 test -x bin/z88dk-zsdcc
 # m4, which zcc runs (see above)
 tar -xJf "$WORK/m4.tar.xz" -C "$WORK"
@@ -73,7 +75,7 @@ cp "$WORK/m4-$M4_VERSION/src/m4" bin/m4
 case "$HOST" in
     linux-*)
         apk del --quiet m4   # the tries below use bin/m4 or fail
-        ! command -v m4 > /dev/null ;;
+        command -v m4 > /dev/null && exit 1 ;;
 esac
 static_check bin/*
 # a program built for the Spectrum with each compiler and library, from
