@@ -7,7 +7,7 @@ on:
   push:
     branches: [macos-tools]
 env:
-  TOOLS: nasm sjasmplus
+  TOOLS: nasm sjasmplus z88dk
 jobs:
   build:
     strategy:
@@ -20,7 +20,7 @@ jobs:
       - name: Homebrew's tools
         run: |
           brew install --quiet coreutils gnu-tar gnu-sed findutils grep gawk make xz bison flex \
-              texinfo m4 autoconf automake libtool pkg-config cmake ninja
+              texinfo m4 autoconf automake libtool pkg-config cmake ninja perl cpanminus boost re2c
           for p in coreutils gnu-tar gnu-sed findutils grep gawk make; do
               echo "$(brew --prefix $p)/libexec/gnubin" >> "$GITHUB_PATH"
           done

@@ -51,34 +51,22 @@ source_file "$GNU/autoconf/autoconf-2.69.tar.xz" \
     64ebcec9f8ac5b2487125a86a7760d2591ac9e1d3dbd59489633f9de62a57684
 source_file "$GNU/automake/automake-1.15.1.tar.xz" \
     af6ba39142220687c500f79b4aa2f181d9b24e4f8d8ec497cea4ba26c64bedaf
-# the host's compilers link programs statically (the script names gcc and
-# g++); the test plugins
-# binutils builds as shared objects are left as they are
-mkdir -p /static-bin
-for cc in gcc g++; do
-    cat > "/static-bin/$cc" <<EOF
-#!/bin/sh
-case " \$* " in *" -shared "*) exec /usr/bin/$cc "\$@" ;; esac
-exec /usr/bin/$cc -static "\$@"
-EOF
-done
-chmod +x /static-bin/*
+# the host's compilers as compiler_wrappers makes them, by the names the script uses
+# (gcc, g++); the test plugins binutils builds as shared objects are left as they are
+compiler_wrappers "$WORK/static-bin"
+ln -s cc-static "$WORK/static-bin/gcc"
+ln -s cxx-static "$WORK/static-bin/g++"
 cd "$SCRIPT"
 # DXE tools (dxegen, dxe3gen: DJGPP's dynamic modules) are left out: their
 # build runs a helper it cannot find under musl, and no program here uses them
 sed -i 's/^if \[ "\$CC" == "gcc" \]; then$/if false; then/' script/12.2.0
 grep -q '^if false; then$' script/12.2.0
-PATH="/static-bin:$PATH" DJGPP_PREFIX="$STAGE" ENABLE_LANGUAGES=c,c++ \
+PATH="$WORK/static-bin:$PATH" DJGPP_PREFIX="$STAGE" ENABLE_LANGUAGES=c,c++ \
     MAKEFLAGS=-j"$(nproc)" ./build-djgpp.sh 12.2.0 > "$WORK/build.log" 2>&1 ||
     { cp "$WORK/build.log" "$OUT/djgpp-build.log"; tail -60 "$WORK/build.log"; exit 1; }
 rm -rf "$STAGE/share" "$STAGE/include"
 find "$STAGE" -name '*.la' -delete
-for f in $(find "$STAGE" -type f -perm -u+x); do
-    if file -b "$f" | grep -q "dynamically linked"; then
-        echo "$f is not static" >&2
-        exit 1
-    fi
-done
+static_check $(find "$STAGE" -type f -perm -u+x)
 # the licences: GCC's and binutils' GPL and LGPL, DJGPP's own
 cp build/djcross-gcc-12.2.0/gnu/gcc-12.20/COPYING "$STAGE/COPYING"
 cp build/djcross-gcc-12.2.0/gnu/gcc-12.20/COPYING.LIB "$STAGE/COPYING.LIB"

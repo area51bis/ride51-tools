@@ -107,6 +107,46 @@ use_watcom() {
     export WATCOM=/watcom INCLUDE=/watcom/h PATH="/watcom/binl64:$PATH"
 }
 
+# compiler_wrappers DIR: one-word compilers there for build scripts that take one word
+# (SDCC's configure runs CC=$(CC) ./configure), linking as STATIC says: cc-static,
+# cxx-static (a -shared link left shared: plugins) and pkg-config (static libraries);
+# on macOS they also see DEPS (include/, lib/: libraries built here for this macOS)
+DEPS="$WORK/deps"
+compiler_wrappers() {
+    mkdir -p "$1"
+    case "$HOST" in
+        linux-*)
+            printf '#!/bin/sh\nexec /usr/bin/pkgconf --static "$@"\n' > "$1/pkg-config"
+            for pair in cc-static:gcc cxx-static:g++; do
+                printf '#!/bin/sh\ncase " $* " in *" -shared "*) exec /usr/bin/%s "$@" ;; esac\nexec /usr/bin/%s -static "$@"\n' \
+                    "${pair#*:}" "${pair#*:}" > "$1/${pair%%:*}"
+            done ;;
+        *)
+            printf '#!/bin/sh\nexec clang -I%s/include -L%s/lib "$@"\n' "$DEPS" "$DEPS" \
+                > "$1/cc-static"
+            printf '#!/bin/sh\nexec %s -I%s/include -L%s/lib "$@"\n' "${CXX:-clang++}" "$DEPS" \
+                "$DEPS" > "$1/cxx-static"
+            printf '#!/bin/sh\nPKG_CONFIG_LIBDIR=%s/lib/pkgconfig exec "%s" --static "$@"\n' \
+                "$DEPS" "$(command -v pkg-config)" > "$1/pkg-config" ;;
+    esac
+    chmod +x "$1"/*
+}
+
+# use_gmp: on macOS, GMP built here (static, for this macOS) in DEPS; on Linux Alpine's
+GMP_URL=https://www.mirrorservice.org/sites/ftp.gnu.org/gnu/gmp/gmp-6.2.1.tar.xz
+GMP_SHA256=fd4829912cddd12f84181c3451cc752be224643e87fac497b69edddadc49b4f2
+use_gmp() {
+    case "$HOST" in
+        linux-*) need gmp-dev; return 0 ;;
+    esac
+    fetch "$GMP_URL" "$GMP_SHA256" gmp.tar.xz
+    tar -xJf "$WORK/gmp.tar.xz" -C "$WORK"
+    # its assembly is not Apple Silicon's; C is enough for what uses it here
+    (cd "$WORK/gmp-6.2.1" && ./configure --quiet --disable-shared --disable-assembly \
+        --prefix="$DEPS" && make -j"$(nproc)" && make install) > "$WORK/gmp.log" 2>&1 ||
+        { tail -40 "$WORK/gmp.log"; exit 1; }
+}
+
 # use_libcxx: where the macOS it builds for (macos-x64: 10.13) lacks what C++17 added to
 # the system's C++ library (std::filesystem came with 10.15), LLVM's own, built here for
 # that macOS, goes into the programs: CXX is then a compiler that takes it, else unset
@@ -134,9 +174,9 @@ use_libcxx() {
         ninja -C "$WORK/libcxx-build" install-cxx install-cxxabi >> "$WORK/libcxx.log" 2>&1 ||
         { tail -40 "$WORK/libcxx.log"; exit 1; }
     mkdir -p "$WORK/libcxx-bin"
-    printf '#!/bin/sh\nexec clang++ -nostdinc++ -isystem %s/include/c++/v1 "$@" %s\n' \
-        "$lib" "-nostdlib++ $lib/lib/libc++.a $lib/lib/libc++abi.a -Wno-unused-command-line-argument" \
-        > "$WORK/libcxx-bin/c++"
+    # the libraries only when it links
+    printf '#!/bin/sh\nset -- -nostdinc++ -isystem %s/include/c++/v1 "$@"\ncase " $* " in *" -c "*|*" -E "*|*" -S "*) exec clang++ "$@" ;; esac\nexec clang++ "$@" -nostdlib++ %s/lib/libc++.a %s/lib/libc++abi.a\n' \
+        "$lib" "$lib" "$lib" > "$WORK/libcxx-bin/c++"
     chmod +x "$WORK/libcxx-bin/c++"
     CXX="$WORK/libcxx-bin/c++"
 }
