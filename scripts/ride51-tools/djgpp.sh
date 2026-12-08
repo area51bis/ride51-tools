@@ -63,9 +63,12 @@ sed -i 's/^if \[ "\$CC" == "gcc" \]; then$/if false; then/' script/12.2.0
 grep -q '^if false; then$' script/12.2.0
 # on macOS, binutils' own zlib takes the SDK for a Mac before OS X (it defines fdopen
 # away): the system's is used; and GCC, once unpacked, gets
-# patches/gcc12-cxx-headers-first.patch (current SDKs' C++ library)
+# patches/gcc12-cxx-headers-first.patch (current SDKs' C++ library); GMP (GCC's, for
+# its constants) without its assembly, whose x86-64 code Apple's linker refuses
 case "$HOST" in
     macos-*)
+        sed -i 's/configure --enable-fat /configure --disable-assembly /' script/12.2.0
+        grep -q 'configure --disable-assembly ' script/12.2.0
         sed -i 's/^           --disable-nls \\$/&\n           --with-system-zlib \\/' script/12.2.0
         grep -q '^           --with-system-zlib \\$' script/12.2.0
         sed -i "/^PATH=.* sh unpack-gcc.sh /a (cd \$BUILDDIR/gnu/gcc-12.* \&\& patch -p1 < $RECIPES/patches/gcc12-cxx-headers-first.patch) || exit 1" \
