@@ -75,7 +75,7 @@ tar -xJf "$WORK/m4.tar.xz" -C "$WORK"
 cp "$WORK/m4-$M4_VERSION/src/m4" bin/m4
 case "$HOST" in
     linux-*)
-        apk del --quiet m4   # the tries below use bin/m4 or fail
+        apk del --quiet --rdepends m4   # with flex and bison, which need it; the tries below use bin/m4 or fail
         command -v m4 > /dev/null && exit 1 ;;
 esac
 static_check bin/*

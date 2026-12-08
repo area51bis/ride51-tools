@@ -3,7 +3,9 @@
 # licence, copying.dj). Its builds for Linux (andrewwutw/build-djgpp) are
 # linked against glibc and packed as .tar.bz2; this recipe runs the same
 # project's script, version 3.4 (GCC 12.2.0, binutils 2.30, DJGPP 2.05),
-# with every program linked statically.
+# with every program linked statically on Linux, and on macOS only against
+# the system's libraries (as macOS has no static libc), with the changes the
+# script needs there (below).
 #
 # Every source is fetched here, pinned by the SHA-256 it had on
 # 2026-11-25, into the place the script looks first, so the script
