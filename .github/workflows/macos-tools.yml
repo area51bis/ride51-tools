@@ -24,7 +24,7 @@ jobs:
           for p in coreutils gnu-tar gnu-sed findutils grep gawk make; do
               echo "$(brew --prefix $p)/libexec/gnubin" >> "$GITHUB_PATH"
           done
-          for p in bison flex m4 texinfo; do echo "$(brew --prefix $p)/bin" >> "$GITHUB_PATH"; done
+          for p in bison flex m4 texinfo perl; do echo "$(brew --prefix $p)/bin" >> "$GITHUB_PATH"; done
       - name: Build
         run: scripts/ride51-tools/build.sh $TOOLS
       - uses: actions/upload-artifact@v4
