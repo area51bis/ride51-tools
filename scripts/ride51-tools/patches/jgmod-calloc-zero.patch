@@ -1,0 +1,21 @@
+JGMOD 0.99: jgmod_calloc(0) gives a block of one byte on every compiler.
+
+calloc(1, 0) may give NULL (C leaves it to the library: Open Watcom's does),
+and JGMOD takes NULL for no memory: install_mod() failed ("Unable to setup
+initialization sample") and so did loading an S3M with an empty sample.
+JGMOD already did this for Windows' compilers; now for all.
+
+--- a/src/load_mod.c
++++ b/src/load_mod.c
+@@ -459,10 +459,8 @@
+ void *jgmod_calloc (int size)
+ {
+ 
+-#ifdef  __ALLEGRO_WINDOWS__
+-    if (size == 0)
++    if (size == 0)      /* calloc (1, 0) may give NULL (Watcom's does) */
+         size = 1;
+-#endif
+ 
+     return calloc (1, size);
+ }

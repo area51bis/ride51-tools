@@ -1,0 +1,35 @@
+# The macOS builds of the tools (ride51's scripts/ride51-tools, copied in
+# scripts/): on an Intel runner for macos-x64 (from macOS 10.13) and on an
+# Apple Silicon one for macos-arm64 (from macOS 11). The archives are the
+# run's artifacts; they are committed at the root by hand, as the Linux ones.
+name: macOS tools
+on:
+  push:
+    branches: [macos-tools]
+env:
+  TOOLS: nasm sjasmplus
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-15]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Homebrew's tools
+        run: |
+          brew install --quiet coreutils gnu-tar gnu-sed findutils grep gawk make xz bison flex \
+              texinfo m4 autoconf automake libtool pkg-config
+          for p in coreutils gnu-tar gnu-sed findutils grep gawk make; do
+              echo "$(brew --prefix $p)/libexec/gnubin" >> "$GITHUB_PATH"
+          done
+          for p in bison flex m4 texinfo; do echo "$(brew --prefix $p)/bin" >> "$GITHUB_PATH"; done
+      - name: Build
+        run: scripts/ride51-tools/build.sh $TOOLS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tools-${{ matrix.runner }}
+          path: build/ride51-tools/*.tar.xz*
+          if-no-files-found: ignore

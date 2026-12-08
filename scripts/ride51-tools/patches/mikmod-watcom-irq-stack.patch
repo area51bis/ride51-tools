@@ -1,0 +1,149 @@
+libmikmod 3.3.13, Open Watcom: the mixing an interrupt handler starts (the
+Sound Blaster's, the WSS's, the GUS's callbacks) runs on a stack of the
+program's own.
+
+DOS/4GW calls a protected-mode interrupt handler on a stack of its own, whose
+segment's base is not the program's (flat) one. Code compiled for the flat
+model keeps pointers to data in EBP when it needs the register (-oe), and an
+address through EBP is read through SS: MikMod's player read its module
+through DOS/4GW's stack and the program stopped with a stack fault (exception
+0Ch), in a DPMI host, with VCPI or alone. DJGPP's build switches stacks in
+its interrupt wrapper (dosirq.c's DJGPP part); Allegro's Watcom port does so
+in its own (wat.c, CALL_HANDLER). This does the same for Watcom: irq_call()
+runs the callback with SS = DS on a locked stack of 16 KB, and skips a call
+that comes while the stack is in use (an interrupt inside the mixing).
+
+diff -ru a/drivers/dos/dosgus.c b/drivers/dos/dosgus.c
+--- a/drivers/dos/dosgus.c
++++ b/drivers/dos/dosgus.c
+@@ -246,7 +246,7 @@
+ 			gus.dma_active = 0;
+ 
+ 			if (gus.dma_callback)
+-				gus.dma_callback();
++				irq_call(gus.dma_callback);
+ 		}
+ 
+ 		if (irq_source & (GF1M_IRQ_WAVETABLE | GF1M_IRQ_ENVELOPE)) {
+@@ -308,7 +308,7 @@
+ 
+ 				if (gus.t1_callback) {
+ 					timer_cb = 1;
+-					gus.t1_callback();
++					irq_call(gus.t1_callback);
+ 				}
+ 			}
+ 
+@@ -320,7 +320,7 @@
+ 				DEBUG_OFS(3, 0xCF)
+ 
+ 				if (gus.t2_callback)
+-					gus.t2_callback();
++					irq_call(gus.t2_callback);
+ 			}
+ #if 0
+ 		/* The following are not used and implemented yet */
+@@ -332,7 +332,7 @@
+ 	irq_ack(gus.gf1_irq);
+ 
+ 	if (timer_cb && gus.timer_callback)
+-		gus.timer_callback();
++		irq_call(gus.timer_callback);
+ }
+ 
+ static void INTERRUPT_ATTRIBUTES NO_REORDER gf1_irq_end()
+diff -ru a/drivers/dos/dosirq.c b/drivers/dos/dosirq.c
+--- a/drivers/dos/dosirq.c
++++ b/drivers/dos/dosirq.c
+@@ -222,6 +222,38 @@
+ 
+ #elif defined(__WATCOMC__)
+ 
++#define IRQ_STACK_SIZE 16384
++static unsigned char irq_stack[IRQ_STACK_SIZE];
++static volatile int irq_stack_busy;
++
++/* func called with SS = DS and ESP at top, the handler's stack back after */
++extern void irq_call_on(void (*func)(void), void *top);
++#pragma aux irq_call_on = \
++	"push ebp" \
++	"mov ecx, esp" \
++	"mov dx, ss" \
++	"mov bx, ds" \
++	"mov ss, bx" \
++	"mov esp, edi" \
++	"push edx" \
++	"push ecx" \
++	"call eax" \
++	"pop ecx" \
++	"pop edx" \
++	"mov ss, dx" \
++	"mov esp, ecx" \
++	"pop ebp" \
++	parm [eax] [edi] modify [eax ebx ecx edx esi edi];
++
++void irq_call(void (*func)(void))
++{
++	if (irq_stack_busy)
++		return;
++	irq_stack_busy = 1;
++	irq_call_on(func, irq_stack + IRQ_STACK_SIZE - 16);
++	irq_stack_busy = 0;
++}
++
+ struct irq_handle *irq_hook(int irqno, irq_handler handler, irq_handler end)
+ {
+ 	unsigned long size = (char *)end - (char near *)handler;
+@@ -249,6 +281,7 @@
+ 		dpmi_unlock_linear_region_base((void near *)handler, size);
+ 		return NULL;
+ 	}
++	dpmi_lock_linear_region_base(irq_stack, sizeof(irq_stack));
+ 
+ 	_dos_setvect(irq->int_num, irq->c_handler);
+ 
+diff -ru a/drivers/dos/dosirq.h b/drivers/dos/dosirq.h
+--- a/drivers/dos/dosirq.h
++++ b/drivers/dos/dosirq.h
+@@ -37,6 +37,17 @@
+ #endif
+ typedef void (INTERRUPT_ATTRIBUTES *irq_handler) ();
+ 
++/* Calls `func` (the mixing an interrupt handler starts) on a stack of the
++ * program's own. DOS/4GW calls a handler on a stack of its own, whose
++ * segment is not the program's, while code compiled for the flat model
++ * reads its data through SS when it keeps a pointer in EBP. A call made
++ * while the stack is in use (an interrupt inside the mixing) is skipped. */
++#ifdef __WATCOMC__
++extern void irq_call(void (*func)(void));
++#else
++#define irq_call(func) (func)()
++#endif
++
+ struct irq_handle {
+ 	irq_handler c_handler;		/* The real interrupt handler */
+ 	unsigned long handler_size;	/* The size of interrupt handler */
+diff -ru a/drivers/dos/dossb.c b/drivers/dos/dossb.c
+--- a/drivers/dos/dossb.c
++++ b/drivers/dos/dossb.c
+@@ -91,7 +91,7 @@
+ 
+ 	enable();
+ 	if (sb.timer_callback)
+-		sb.timer_callback();
++		irq_call(sb.timer_callback);
+ }
+ 
+ static void NO_REORDER INTERRUPT_ATTRIBUTES sb_irq_end()
+diff -ru a/drivers/dos/doswss.c b/drivers/dos/doswss.c
+--- a/drivers/dos/doswss.c
++++ b/drivers/dos/doswss.c
+@@ -93,7 +93,7 @@
+ 
+ 	enable();
+ 	if (wss.timer_callback)
+-		wss.timer_callback();
++		irq_call(wss.timer_callback);
+ }
+ 
+ static void INTERRUPT_ATTRIBUTES NO_REORDER wss_irq_end()
