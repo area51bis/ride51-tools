@@ -62,15 +62,22 @@ cd "$SCRIPT"
 sed -i 's/^if \[ "\$CC" == "gcc" \]; then$/if false; then/' script/12.2.0
 grep -q '^if false; then$' script/12.2.0
 # on macOS, binutils' own zlib takes the SDK for a Mac before OS X (it defines fdopen
-# away): the system's is used
+# away): the system's is used; and GCC, once unpacked, gets
+# patches/gcc12-cxx-headers-first.patch (current SDKs' C++ library)
 case "$HOST" in
     macos-*)
         sed -i 's/^           --disable-nls \\$/&\n           --with-system-zlib \\/' script/12.2.0
-        grep -q '^           --with-system-zlib \\$' script/12.2.0 ;;
+        grep -q '^           --with-system-zlib \\$' script/12.2.0
+        sed -i "/^PATH=.* sh unpack-gcc.sh /a (cd \$BUILDDIR/gnu/gcc-12.* \&\& patch -p1 < $RECIPES/patches/gcc12-cxx-headers-first.patch) || exit 1" \
+            script/12.2.0
+        grep -q 'gcc12-cxx-headers-first.patch' script/12.2.0 ;;
 esac
 PATH="$WORK/static-bin:$PATH" DJGPP_PREFIX="$STAGE" ENABLE_LANGUAGES=c,c++ \
     MAKEFLAGS=-j"$(nproc)" ./build-djgpp.sh 12.2.0 > "$WORK/build.log" 2>&1 ||
-    { cp "$WORK/build.log" "$OUT/djgpp-build.log"; tail -60 "$WORK/build.log"; exit 1; }
+    { cp "$WORK/build.log" "$OUT/djgpp-build.log"
+      # GCC's configure says why a check failed in its config.log
+      cat build/djcross-gcc-12.2.0/djcross/config.log >> "$OUT/djgpp-build.log" 2> /dev/null
+      tail -60 "$WORK/build.log"; exit 1; }
 rm -rf "$STAGE/share" "$STAGE/include"
 find "$STAGE" -name '*.la' -delete
 static_check $(find "$STAGE" -type f -perm -u+x)
