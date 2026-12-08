@@ -55,6 +55,7 @@ if ! grep -q "^SDCC_VERSION[[:space:]]*= $SDCC_REVISION\$" Makefile; then
 fi
 # where the Makefile looks for the tarball before fetching it itself
 cp "$WORK/zsdcc.tgz" "zsdcc_r${SDCC_REVISION}_src.tar.gz"
+use_libcxx   # z80asm's C++17
 compiler_wrappers "$WORK/static-bin"
 # the version the programs report (the Makefile asks git otherwise)
 export git_rev="v$VERSION" git_count=0

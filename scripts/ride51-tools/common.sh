@@ -122,10 +122,10 @@ compiler_wrappers() {
                     "${pair#*:}" "${pair#*:}" > "$1/${pair%%:*}"
             done ;;
         *)
-            printf '#!/bin/sh\nexec clang -I%s/include -L%s/lib "$@"\n' "$DEPS" "$DEPS" \
-                > "$1/cc-static"
-            printf '#!/bin/sh\nexec %s -I%s/include -L%s/lib "$@"\n' "${CXX:-clang++}" "$DEPS" \
-                "$DEPS" > "$1/cxx-static"
+            printf '#!/bin/sh\nexec %s -I%s/include -L%s/lib -Wno-unused-command-line-argument "$@"\n' \
+                clang "$DEPS" "$DEPS" > "$1/cc-static"
+            printf '#!/bin/sh\nexec %s -I%s/include -L%s/lib -Wno-unused-command-line-argument "$@"\n' \
+                "${CXX:-clang++}" "$DEPS" "$DEPS" > "$1/cxx-static"
             printf '#!/bin/sh\nPKG_CONFIG_LIBDIR=%s/lib/pkgconfig exec "%s" --static "$@"\n' \
                 "$DEPS" "$(command -v pkg-config)" > "$1/pkg-config" ;;
     esac
