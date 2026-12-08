@@ -37,7 +37,8 @@ M4_VERSION=1.4.19
 SDCC_REVISION=16639
 export SOURCE_DATE_EPOCH=1794355200   # 2026-11-11, the release
 need build-base m4 bison flex perl perl-template-toolkit \
-    perl-app-cpanminus re2c xz-dev xz-static zlib-dev zlib-static pkgconf boost-dev
+    perl-app-cpanminus re2c xz-dev xz-static zlib-dev zlib-static pkgconf
+use_boost
 use_gmp
 use_libxml2
 cpanm -q --notest Template::Plugin::YAML Modern::Perl Path::Tiny Object::Tiny::RW \

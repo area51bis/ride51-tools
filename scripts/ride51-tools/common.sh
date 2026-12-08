@@ -158,6 +158,15 @@ use_libxml2() {
         "$(xcrun --show-sdk-path)" > "$DEPS/lib/pkgconfig/libxml-2.0.pc"
 }
 
+# use_boost: Boost's headers (SDCC's graphs: headers only), Alpine's or Homebrew's in DEPS
+use_boost() {
+    case "$HOST" in
+        linux-*) need boost-dev; return 0 ;;
+    esac
+    mkdir -p "$DEPS/include"
+    ln -sfn "$(brew --prefix boost)/include/boost" "$DEPS/include/boost"
+}
+
 # use_libcxx: where the macOS it builds for (macos-x64: 10.13) lacks what C++17 added to
 # the system's C++ library (std::filesystem came with 10.15), LLVM's own, built here for
 # that macOS, goes into the programs: CXX is then a compiler that takes it, else unset
