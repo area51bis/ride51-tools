@@ -36,9 +36,10 @@ REVISION=2
 M4_VERSION=1.4.19
 SDCC_REVISION=16639
 export SOURCE_DATE_EPOCH=1794355200   # 2026-11-11, the release
-need build-base libxml2-dev libxml2-static m4 bison flex perl perl-template-toolkit \
+need build-base m4 bison flex perl perl-template-toolkit \
     perl-app-cpanminus re2c xz-dev xz-static zlib-dev zlib-static pkgconf boost-dev
 use_gmp
+use_libxml2
 cpanm -q --notest Template::Plugin::YAML Modern::Perl Path::Tiny Object::Tiny::RW \
     Regexp::Common Text::Table Data::Dump List::Uniq File::Slurp
 fetch "https://github.com/z88dk/z88dk/releases/download/v$VERSION/z88dk-src-$VERSION.tgz" \

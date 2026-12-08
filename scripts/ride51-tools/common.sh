@@ -147,6 +147,17 @@ use_gmp() {
         { tail -40 "$WORK/gmp.log"; exit 1; }
 }
 
+# use_libxml2: libxml2 for pkg-config: Alpine's static one, or the one every macOS has
+# (/usr/lib, its headers in the SDK)
+use_libxml2() {
+    case "$HOST" in
+        linux-*) need libxml2-dev libxml2-static; return 0 ;;
+    esac
+    mkdir -p "$DEPS/lib/pkgconfig"
+    printf 'Name: libxml-2.0\nDescription: the system'"'"'s\nVersion: 2.9\nCflags: -I%s/usr/include/libxml2\nLibs: -lxml2\n' \
+        "$(xcrun --show-sdk-path)" > "$DEPS/lib/pkgconfig/libxml-2.0.pc"
+}
+
 # use_libcxx: where the macOS it builds for (macos-x64: 10.13) lacks what C++17 added to
 # the system's C++ library (std::filesystem came with 10.15), LLVM's own, built here for
 # that macOS, goes into the programs: CXX is then a compiler that takes it, else unset
