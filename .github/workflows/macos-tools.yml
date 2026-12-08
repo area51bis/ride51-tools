@@ -20,7 +20,7 @@ jobs:
       - name: Homebrew's tools
         run: |
           brew install --quiet coreutils gnu-tar gnu-sed findutils grep gawk make xz bison flex \
-              texinfo m4 autoconf automake libtool pkg-config
+              texinfo m4 autoconf automake libtool pkg-config cmake ninja
           for p in coreutils gnu-tar gnu-sed findutils grep gawk make; do
               echo "$(brew --prefix $p)/libexec/gnubin" >> "$GITHUB_PATH"
           done

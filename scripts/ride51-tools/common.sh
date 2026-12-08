@@ -107,6 +107,39 @@ use_watcom() {
     export WATCOM=/watcom INCLUDE=/watcom/h PATH="/watcom/binl64:$PATH"
 }
 
+# use_libcxx: where the macOS it builds for (macos-x64: 10.13) lacks what C++17 added to
+# the system's C++ library (std::filesystem came with 10.15), LLVM's own, built here for
+# that macOS, goes into the programs: CXX is then a compiler that takes it, else unset
+LLVM_VERSION=19.1.7
+LLVM_URL=https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSION/llvm-project-$LLVM_VERSION.src.tar.xz
+LLVM_SHA256=82401fea7b79d0078043f7598b835284d6650a75b93e64b6f761ea7b63097501
+use_libcxx() {
+    case "${MACOSX_DEPLOYMENT_TARGET:-}" in
+        10.1[0-4]) ;;
+        *) return 0 ;;
+    esac
+    local src="$WORK/llvm-project-$LLVM_VERSION.src" lib="$WORK/libcxx"
+    fetch "$LLVM_URL" "$LLVM_SHA256" llvm.tar.xz
+    tar -xJf "$WORK/llvm.tar.xz" -C "$WORK" "${src##*/}/runtimes" "${src##*/}/cmake" \
+        "${src##*/}/llvm/cmake" "${src##*/}/llvm/utils" "${src##*/}/libcxx" \
+        "${src##*/}/libcxxabi" "${src##*/}/libunwind"
+    rm "$WORK/llvm.tar.xz"
+    cmake -G Ninja -S "$src/runtimes" -B "$WORK/libcxx-build" -DCMAKE_BUILD_TYPE=Release \
+        -DLLVM_ENABLE_RUNTIMES="libcxx;libcxxabi" -DCMAKE_INSTALL_PREFIX="$lib" \
+        -DCMAKE_OSX_DEPLOYMENT_TARGET="$MACOSX_DEPLOYMENT_TARGET" \
+        -DLIBCXX_ENABLE_SHARED=OFF -DLIBCXXABI_ENABLE_SHARED=OFF \
+        -DLIBCXX_INCLUDE_TESTS=OFF -DLIBCXXABI_INCLUDE_TESTS=OFF \
+        -DLIBCXX_INCLUDE_BENCHMARKS=OFF > "$WORK/libcxx.log" 2>&1 &&
+        ninja -C "$WORK/libcxx-build" install-cxx install-cxxabi >> "$WORK/libcxx.log" 2>&1 ||
+        { tail -40 "$WORK/libcxx.log"; exit 1; }
+    mkdir -p "$WORK/libcxx-bin"
+    printf '#!/bin/sh\nexec clang++ -nostdinc++ -isystem %s/include/c++/v1 "$@" %s\n' \
+        "$lib" "-nostdlib++ $lib/lib/libc++.a $lib/lib/libc++abi.a -Wno-unused-command-line-argument" \
+        > "$WORK/libcxx-bin/c++"
+    chmod +x "$WORK/libcxx-bin/c++"
+    CXX="$WORK/libcxx-bin/c++"
+}
+
 # use ARCHIVE SHA256 DIR: an archive built before (in OUT: DJGPP for the
 # libraries, Allegro for JGMOD), checked against the digest the catalog
 # pins for it, unpacked into DIR

@@ -10,7 +10,8 @@ fetch "https://github.com/z00m128/sjasmplus/releases/download/v$VERSION/sjasmplu
 tar -xJf "$WORK/sjasmplus.tar.xz" -C "$WORK"
 cd "$WORK/sjasmplus-$VERSION"
 # its bundled Lua, linked in; -ldl is only for a shared Lua
-make -s -j"$(nproc)" LDFLAGS="$STATIC"
+use_libcxx   # std::filesystem
+make -s -j"$(nproc)" LDFLAGS="$STATIC" ${CXX:+CXX="$CXX"}
 mkdir -p "$STAGE/bin"
 cp sjasmplus "$STAGE/bin/"
 static_check "$STAGE"/bin/*
