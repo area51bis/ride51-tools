@@ -129,7 +129,8 @@ use_libcxx() {
         -DCMAKE_OSX_DEPLOYMENT_TARGET="$MACOSX_DEPLOYMENT_TARGET" \
         -DLIBCXX_ENABLE_SHARED=OFF -DLIBCXXABI_ENABLE_SHARED=OFF \
         -DLIBCXX_INCLUDE_TESTS=OFF -DLIBCXXABI_INCLUDE_TESTS=OFF \
-        -DLIBCXX_INCLUDE_BENCHMARKS=OFF > "$WORK/libcxx.log" 2>&1 &&
+        -DLIBCXX_INCLUDE_BENCHMARKS=OFF -DLIBCXXABI_USE_LLVM_UNWINDER=OFF \
+        > "$WORK/libcxx.log" 2>&1 &&
         ninja -C "$WORK/libcxx-build" install-cxx install-cxxabi >> "$WORK/libcxx.log" 2>&1 ||
         { tail -40 "$WORK/libcxx.log"; exit 1; }
     mkdir -p "$WORK/libcxx-bin"
