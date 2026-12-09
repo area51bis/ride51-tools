@@ -9,7 +9,7 @@
 # only the system's libraries.
 #
 # Usage: scripts/ride51-tools/build.sh [tool...]     (default: every tool)
-#   tools: nasm sjasmplus z88dk djgpp allegro jgmod mikmod (the libraries after
+#   tools: nasm sjasmplus z88dk djgpp allegro jgmod mikmod cc65 asm6f (the libraries after
 #   djgpp, jgmod after allegro: they are built with them)
 #
 # Output: build/ride51-tools/<tool>-<version>-<host>.tar.xz (host: linux-x64,
@@ -41,7 +41,7 @@ IMAGE="docker.io/library/alpine:3.20"
 CONTAINER="${CONTAINER:-podman}"
 TOOLS=("$@")
 if [ ${#TOOLS[@]} -eq 0 ]; then
-    TOOLS=(nasm sjasmplus z88dk djgpp allegro jgmod mikmod)
+    TOOLS=(nasm sjasmplus z88dk djgpp allegro jgmod mikmod cc65 asm6f)
 fi
 
 mkdir -p "$OUT" "$CACHE"

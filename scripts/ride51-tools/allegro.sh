@@ -33,7 +33,6 @@
 # IDE reads as where the tool is installed) and the licence.
 TOOL=allegro
 VERSION=4.2.2
-REVISION=1   # 4.2.2 was DJGPP's alone
 KIND=dos   # DOS code: one archive for every host
 export SOURCE_DATE_EPOCH=1184457600   # 2007-07-15, Allegro 4.2.2
 need build-base make sed

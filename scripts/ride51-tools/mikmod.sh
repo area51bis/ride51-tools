@@ -24,7 +24,6 @@
 # library's DWARF names it) and the licence.
 TOOL=mikmod
 VERSION=3.3.13
-REVISION=1   # 3.3.13 was DJGPP's alone (and its DWARF named its sources without src/)
 KIND=dos     # DOS code: one archive for every host
 export SOURCE_DATE_EPOCH=1735689600   # 2025-01-01, libmikmod 3.3.13
 need build-base make

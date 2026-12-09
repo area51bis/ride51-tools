@@ -28,11 +28,10 @@
 # COPYING.m4) is built into bin/, and the programs are tried with it (on
 # Linux once the container's m4 is removed).
 #
-# Revision 1: src/appmake/data, missing from the first archive.
-# Revision 2: bin/m4, missing from the first two.
+# One archive name for the version: z88dk-2.5-1, the name releases up to
+# 0.12.0 download, was a mistake (z88dk-2.5 was never downloaded by one).
 TOOL=z88dk
 VERSION=2.5
-REVISION=2
 M4_VERSION=1.4.19
 SDCC_REVISION=16639
 export SOURCE_DATE_EPOCH=1794355200   # 2026-11-11, the release

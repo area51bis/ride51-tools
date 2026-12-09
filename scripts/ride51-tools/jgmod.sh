@@ -19,10 +19,9 @@
 # readme).
 TOOL=jgmod
 VERSION=0.99
-REVISION=1   # 0.99 was DJGPP's alone
 KIND=dos     # DOS code: one archive for every host
 export SOURCE_DATE_EPOCH=1041292800   # 2002-12-31, JGMOD 0.99
-ALLEGRO_ARCHIVE=allegro-4.2.2-1-dos.tar.xz
+ALLEGRO_ARCHIVE=allegro-4.2.2-dos.tar.xz
 ALLEGRO_SHA256=9dc8d68cf932d17c3c29016823a3af5bd9f23eb445e886c63223a5f23f8bcdd6
 need build-base
 use "$DJGPP_ARCHIVE" "$DJGPP_SHA256" /djgpp
