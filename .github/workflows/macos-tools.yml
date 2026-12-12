@@ -18,13 +18,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Homebrew's tools
+        # only what the recipes need beyond the runner's own (its cmake among them): Homebrew
+        # builds from source what has no bottle for the runner, which takes hours on Intel
         run: |
-          brew install --quiet coreutils gnu-tar gnu-sed findutils grep gawk make xz bison flex \
-              texinfo m4 autoconf automake libtool pkg-config cmake ninja perl cpanminus boost re2c
+          brew install --quiet coreutils gnu-tar gnu-sed findutils grep gawk make xz
+          command -v cmake > /dev/null || brew install --quiet cmake
           for p in coreutils gnu-tar gnu-sed findutils grep gawk make; do
               echo "$(brew --prefix $p)/libexec/gnubin" >> "$GITHUB_PATH"
           done
-          for p in bison flex m4 texinfo perl; do echo "$(brew --prefix $p)/bin" >> "$GITHUB_PATH"; done
       - name: Build
         run: scripts/ride51-tools/build.sh ${{ matrix.tool }}
       - uses: actions/upload-artifact@v4
