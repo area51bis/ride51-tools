@@ -6,7 +6,7 @@
 # catalog offers, so the library is made by the compilers and the C
 # libraries that link the programs.
 #
-# Four libraries, for any 386 or later (dos51's 386 DX and 486 DX, real
+# Four libraries, for any 386 or later (ride-dos's 386 DX and 486 DX, real
 # 386s), each optimized and as Allegro's debugging build (its asserts, its
 # traces in allegro.log, and DWARF, so the debugger steps into Allegro's
 # own lines):

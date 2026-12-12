@@ -9,7 +9,7 @@
 # only the system's libraries.
 #
 # Usage: scripts/ride51-tools/build.sh [tool...]     (default: every tool)
-#   tools: nasm sjasmplus z88dk djgpp allegro jgmod mikmod cc65 asm6f (the libraries after
+#   tools: nasm sjasmplus z88dk djgpp allegro jgmod mikmod cc65 asm6f pvsneslib (the libraries after
 #   djgpp, jgmod after allegro: they are built with them)
 #
 # Output: build/ride51-tools/<tool>-<version>-<host>.tar.xz (host: linux-x64,
@@ -29,8 +29,8 @@
 # Needs the network to fetch the sources and, on Linux, podman (or docker:
 # CONTAINER=docker) and the Alpine packages. On macOS: Xcode's command line
 # tools and Homebrew's coreutils, gnu-tar, gnu-sed, findutils, grep, gawk,
-# make, xz, bison, flex, texinfo, m4, autoconf, automake, libtool and
-# pkg-config, GNU's first in PATH (their gnubin directories).
+# make, xz, bison, flex, texinfo, m4, autoconf, automake, libtool,
+# pkg-config and cmake, GNU's first in PATH (their gnubin directories).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -41,7 +41,7 @@ IMAGE="docker.io/library/alpine:3.20"
 CONTAINER="${CONTAINER:-podman}"
 TOOLS=("$@")
 if [ ${#TOOLS[@]} -eq 0 ]; then
-    TOOLS=(nasm sjasmplus z88dk djgpp allegro jgmod mikmod cc65 asm6f)
+    TOOLS=(nasm sjasmplus z88dk djgpp allegro jgmod mikmod cc65 asm6f pvsneslib)
 fi
 
 mkdir -p "$OUT" "$CACHE"

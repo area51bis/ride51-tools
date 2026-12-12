@@ -1,0 +1,24 @@
+PVSnesLib 4.8.0: bin2txt dates what it writes by SOURCE_DATE_EPOCH when it is set.
+
+bin2txt writes the time it ran into the assembler files it makes, and the
+library is built from two of them (the sound driver and the font): WLA-DX
+keeps a checksum of each source in its objects, so libc.obj differed from
+build to build. With SOURCE_DATE_EPOCH (reproducible-builds.org) the date is
+that one, in UTC, and the library the same every time.
+
+--- a/tools/bin2txt/bin2txt.c
++++ b/tools/bin2txt/bin2txt.c
+@@ -196,8 +196,11 @@
+     }
+ 
+     // get current date & time
+-    current_time = time (NULL);
+-    local_time = localtime (&current_time); 
++    {
++        const char *epoch = getenv ("SOURCE_DATE_EPOCH");
++        current_time = epoch != NULL ? (time_t) strtoll (epoch, NULL, 10) : time (NULL);
++        local_time = epoch != NULL ? gmtime (&current_time) : localtime (&current_time);
++    }
+ 
+     // write header & content & footer
+     if (convformat == 1)
