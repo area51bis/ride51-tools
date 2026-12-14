@@ -27,7 +27,9 @@ jobs:
             # Free Pascal's own installer (Intel and ARM): Homebrew has no Intel package
             curl -sSfL -o fpc.dmg "https://downloads.sourceforge.net/project/freepascal/Mac%20OS%20X/3.2.2/fpc-3.2.2.intelarm64-macosx.dmg"
             hdiutil attach -quiet -nobrowse -mountpoint /Volumes/fpc fpc.dmg
-            sudo installer -pkg "$(ls -d /Volumes/fpc/*.pkg | head -n 1)" -target /
+            ls -la /Volumes/fpc
+            pkg="$(find /Volumes/fpc -maxdepth 2 \( -name '*.pkg' -o -name '*.mpkg' \) | head -n 1)"
+            sudo installer -pkg "$pkg" -target /
             hdiutil detach -quiet /Volumes/fpc
             fpc -iV
           fi
