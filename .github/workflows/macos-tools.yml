@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         tool: [m68k-elf]
-        runner: [macos-15]
+        runner: [macos-15-intel, macos-15]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 300
     steps:

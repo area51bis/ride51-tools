@@ -1,5 +1,5 @@
-GCC 12.2: the C++ standard headers before libiberty's safe-ctype.h, for the
-C++ library of current macOS SDKs.
+GCC 12.2 and 13.2 (the same lines): the C++ standard headers before
+libiberty's safe-ctype.h, for the C++ library of current macOS SDKs.
 
 safe-ctype.h defines toupper(), tolower() and the is*() names as macros that
 stop their use; libc++'s <map>, <vector> and the rest, included after it,

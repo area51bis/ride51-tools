@@ -35,9 +35,11 @@ tar -xJf mpfr.tar.xz -C gcc-13.2.0 && mv gcc-13.2.0/mpfr-4.1.0 gcc-13.2.0/mpfr
 tar -xzf mpc.tar.gz -C gcc-13.2.0 && mv gcc-13.2.0/mpc-1.2.1 gcc-13.2.0/mpc
 compiler_wrappers "$WORK/static-bin"
 export PATH="$WORK/static-bin:$STAGE/bin:$PATH" CC=cc-static CXX=cxx-static
-# on macOS GMP without its assembly, whose x86-64 code Apple's linker refuses
+# on macOS GMP without its assembly, whose x86-64 code Apple's linker refuses, and GCC
+# with patches/gcc-cxx-headers-first.patch (current SDKs' C++ library)
 case "$HOST" in
-    macos-*) GMP_FLAGS="--disable-assembly --without-isl --without-zstd --with-system-zlib" ;;
+    macos-*) GMP_FLAGS="--disable-assembly --without-isl --without-zstd --with-system-zlib"
+             patch_source "$WORK/gcc-13.2.0" gcc-cxx-headers-first.patch ;;
     *)       GMP_FLAGS= ;;
 esac
 mkdir -p "$WORK/binutils-build" && cd "$WORK/binutils-build"

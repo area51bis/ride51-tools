@@ -65,7 +65,7 @@ sed -i 's/^if \[ "\$CC" == "gcc" \]; then$/if false; then/' script/12.2.0
 grep -q '^if false; then$' script/12.2.0
 # on macOS, binutils' own zlib takes the SDK for a Mac before OS X (it defines fdopen
 # away): the system's is used; and GCC, once unpacked, gets
-# patches/gcc12-cxx-headers-first.patch (current SDKs' C++ library); GMP (GCC's, for
+# patches/gcc-cxx-headers-first.patch (current SDKs' C++ library); GMP (GCC's, for
 # its constants) without its assembly, whose x86-64 code Apple's linker refuses
 case "$HOST" in
     macos-*)
@@ -76,9 +76,9 @@ case "$HOST" in
         grep -q -- '--without-isl --without-zstd' script/12.2.0
         sed -i 's/^           --disable-nls \\$/&\n           --with-system-zlib \\/' script/12.2.0
         grep -q '^           --with-system-zlib \\$' script/12.2.0
-        sed -i "/^PATH=.* sh unpack-gcc.sh /a (cd \$BUILDDIR/gnu/gcc-12.* \&\& patch -p1 < $RECIPES/patches/gcc12-cxx-headers-first.patch) || exit 1" \
+        sed -i "/^PATH=.* sh unpack-gcc.sh /a (cd \$BUILDDIR/gnu/gcc-12.* \&\& patch -p1 < $RECIPES/patches/gcc-cxx-headers-first.patch) || exit 1" \
             script/12.2.0
-        grep -q 'gcc12-cxx-headers-first.patch' script/12.2.0 ;;
+        grep -q 'gcc-cxx-headers-first.patch' script/12.2.0 ;;
 esac
 PATH="$WORK/static-bin:$PATH" DJGPP_PREFIX="$STAGE" ENABLE_LANGUAGES=c,c++ \
     MAKEFLAGS=-j"$(nproc)" ./build-djgpp.sh 12.2.0 > "$WORK/build.log" 2>&1 ||
