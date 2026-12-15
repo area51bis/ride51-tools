@@ -32,7 +32,7 @@ set +u   # its scripts read variables that may be unset
     (cd "bld/builder/$OWOBJDIR" && "$OWROOT/build/$OWOBJDIR/wmake" -f ../preboot) &&
     (cd bld && builder boot && builder rel)
 } > "$WORK/build.log" 2>&1 ||
-    { cp "$WORK/build.log" "$OUT/openwatcom-build.log"; tail -60 "$WORK/build.log"; exit 1; }
+    step_failed build.log
 set -u
 test -x "rel/$BIN/wcl"
 cp -R "rel/$BIN" "$STAGE/"

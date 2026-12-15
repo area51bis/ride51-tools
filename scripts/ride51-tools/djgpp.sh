@@ -82,10 +82,9 @@ case "$HOST" in
 esac
 PATH="$WORK/static-bin:$PATH" DJGPP_PREFIX="$STAGE" ENABLE_LANGUAGES=c,c++ \
     MAKEFLAGS=-j"$(nproc)" ./build-djgpp.sh 12.2.0 > "$WORK/build.log" 2>&1 ||
-    { cp "$WORK/build.log" "$OUT/djgpp-build.log"
-      # GCC's configure says why a check failed in its config.log
-      cat build/djcross-gcc-12.2.0/djcross/config.log >> "$OUT/djgpp-build.log" 2> /dev/null
-      tail -60 "$WORK/build.log"; exit 1; }
+    { # GCC's configure says why a check failed in its config.log
+      cp build/djcross-gcc-12.2.0/djcross/config.log "$OUT/djgpp-config.log" 2> /dev/null
+      step_failed build.log; }
 rm -rf "$STAGE/share" "$STAGE/include"
 find "$STAGE" -name '*.la' -delete
 static_check $(find "$STAGE" -type f -perm -u+x)

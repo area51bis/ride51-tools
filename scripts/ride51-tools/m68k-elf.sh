@@ -44,7 +44,8 @@ mkdir -p "$WORK/binutils-build" && cd "$WORK/binutils-build"
 ../binutils-2.41/configure --target=m68k-elf --prefix=/ --disable-nls --disable-werror \
     --disable-gdb --disable-gdbserver --disable-sim --disable-gprofng --disable-plugins \
     --disable-shared --with-system-zlib > "$WORK/build.log" 2>&1
-make -j"$(nproc)" >> "$WORK/build.log" 2>&1 || { tail -60 "$WORK/build.log"; exit 1; }
+make -j"$(nproc)" >> "$WORK/build.log" 2>&1 ||
+    step_failed build.log
 make install DESTDIR="$STAGE" >> "$WORK/build.log" 2>&1
 mkdir -p "$WORK/gcc-build" && cd "$WORK/gcc-build"
 ../gcc-13.2.0/configure --target=m68k-elf --prefix=/ --with-cpu=m68000 --disable-multilib \
@@ -53,7 +54,7 @@ mkdir -p "$WORK/gcc-build" && cd "$WORK/gcc-build"
     --disable-libatomic --disable-plugin --disable-lto --with-gnu-as --with-gnu-ld \
     --with-build-time-tools="$STAGE/m68k-elf/bin" $GMP_FLAGS >> "$WORK/build.log" 2>&1
 make -j"$(nproc)" all-gcc all-target-libgcc >> "$WORK/build.log" 2>&1 ||
-    { cp "$WORK/build.log" "$OUT/m68k-elf-build.log"; tail -60 "$WORK/build.log"; exit 1; }
+    step_failed build.log
 make install-strip-gcc install-target-libgcc DESTDIR="$STAGE" >> "$WORK/build.log" 2>&1
 rm -rf "$STAGE/share" "$STAGE/include"
 find "$STAGE" -name '*.la' -delete
@@ -71,7 +72,7 @@ mkdir -p "$WORK/binutils-build" && cd "$WORK/binutils-build"
     --disable-nls --disable-werror --disable-gdb --disable-gdbserver --disable-sim \
     --disable-gprofng --disable-plugins --disable-shared LDFLAGS=-static \
     CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++ > "$WORK/build.log" 2>&1
-make -j"$(nproc)" >> "$WORK/build.log" 2>&1 || { tail -60 "$WORK/build.log"; exit 1; }
+make -j"$(nproc)" >> "$WORK/build.log" 2>&1 || step_failed build.log
 make install DESTDIR="$STAGE" >> "$WORK/build.log" 2>&1
 export PATH="$LINUX/bin:$PATH"           # a Canadian cross runs the build's own m68k-elf-gcc
 mkdir -p "$WORK/gcc-build" && cd "$WORK/gcc-build"
@@ -81,7 +82,7 @@ mkdir -p "$WORK/gcc-build" && cd "$WORK/gcc-build"
     --with-gnu-as --with-gnu-ld LDFLAGS=-static \
     CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++ >> "$WORK/build.log" 2>&1
 make -j"$(nproc)" all-gcc >> "$WORK/build.log" 2>&1 ||
-    { cp "$WORK/build.log" "$OUT/m68k-elf-windows-build.log"; tail -60 "$WORK/build.log"; exit 1; }
+    step_failed build.log
 make install-gcc DESTDIR="$STAGE" >> "$WORK/build.log" 2>&1
 cp -r "$LINUX/lib/gcc/m68k-elf/13.2.0/." "$STAGE/lib/gcc/m68k-elf/13.2.0/"
 rm -rf "$STAGE/share" "$STAGE/include"

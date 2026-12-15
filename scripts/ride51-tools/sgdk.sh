@@ -16,7 +16,7 @@ need 7zip
 fetch "https://github.com/Stephane-D/SGDK/releases/download/v$VERSION/sgdk211.7z" \
     5cc704b7e3a15183c33e721a1d7f84c067cf78808754556d03bb14764df51437 sgdk.7z
 7z x -y -bd -o"$WORK/sgdk" "$WORK/sgdk.7z" inc res/libres.h lib/libmd.a lib/libmd_debug.a \
-    src/boot md.ld license.txt > "$WORK/7z.log" || { tail -20 "$WORK/7z.log"; exit 1; }
+    src/boot md.ld license.txt > "$WORK/7z.log" || step_failed 7z.log
 cp -r "$WORK/sgdk/inc" "$WORK/sgdk/lib" "$WORK/sgdk/md.ld" "$WORK/sgdk/license.txt" "$STAGE/"
 mkdir -p "$STAGE/res" "$STAGE/src"
 cp "$WORK/sgdk/res/libres.h" "$STAGE/res/"

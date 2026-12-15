@@ -65,12 +65,12 @@ compiler_wrappers "$WORK/static-bin"
 export git_rev="v$VERSION" git_count=0
 PATH="$WORK/static-bin:$PATH" MAKE_CONCURRENCY=-j"$(nproc)" CC=cc-static CXX=cxx-static \
     LDFLAGS="$STATIC" BUILD_SDCC=1 BUILD_SDCC_HTTP=1 \
-    ./build.sh -l > "$WORK/build.log" 2>&1 || { tail -40 "$WORK/build.log"; exit 1; }
+    ./build.sh -l > "$WORK/build.log" 2>&1 || step_failed build.log
 test -x bin/z88dk-zsdcc
 # m4, which zcc runs (see above)
 tar -xJf "$WORK/m4.tar.xz" -C "$WORK"
 (cd "$WORK/m4-$M4_VERSION" && ./configure --quiet --disable-nls CC="$WORK/static-bin/cc-static" \
-    && make -j"$(nproc)") > "$WORK/m4.log" 2>&1 || { tail -40 "$WORK/m4.log"; exit 1; }
+    && make -j"$(nproc)") > "$WORK/m4.log" 2>&1 || step_failed m4.log
 cp "$WORK/m4-$M4_VERSION/src/m4" bin/m4
 case "$HOST" in
     linux-*)

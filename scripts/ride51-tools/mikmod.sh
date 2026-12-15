@@ -44,7 +44,7 @@ for debug in 0 1; do
     make -f Makefile.dj clean > /dev/null
     make -f Makefile.dj CROSS=i586-pc-msdosdjgpp CC="$CC" DEBUG=$debug -j"$(nproc)" \
         > "$WORK/build.log" 2>&1 ||
-        { cp "$WORK/build.log" "$OUT/mikmod-build.log"; tail -60 "$WORK/build.log"; exit 1; }
+        step_failed build.log
     rearchive "$SRC/dos/libmikmod.a" "$STAGE/lib/libmikmod$([ $debug = 1 ] && echo d).a"
 done
 make -f Makefile.dj clean > /dev/null

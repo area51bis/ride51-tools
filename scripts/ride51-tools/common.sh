@@ -39,6 +39,14 @@ need() {
 }
 need file
 
+# step_failed LOG: a step failed: its log ($WORK/LOG) kept beside the archives as
+# $TOOL-LOG (a run's artifacts on GitHub's runners), its end shown, the recipe stopped
+step_failed() {
+    cp "$WORK/$1" "$OUT/$TOOL-$1"
+    tail -60 "$WORK/$1"
+    exit 1
+}
+
 # STATIC: the linker's option for programs that need nothing of the computer but
 # its system: -static on Linux (musl); macOS has no static programs, and links only
 # its own libraries (static_check makes sure)
@@ -144,7 +152,7 @@ use_gmp() {
     # its assembly is not Apple Silicon's; C is enough for what uses it here
     (cd "$WORK/gmp-6.2.1" && ./configure --quiet --disable-shared --disable-assembly \
         --prefix="$DEPS" && make -j"$(nproc)" && make install) > "$WORK/gmp.log" 2>&1 ||
-        { tail -40 "$WORK/gmp.log"; exit 1; }
+        step_failed gmp.log
 }
 
 # use_libxml2: libxml2 for pkg-config: Alpine's static one, or the one every macOS has
@@ -192,7 +200,7 @@ use_libcxx() {
         -DLIBCXX_INCLUDE_BENCHMARKS=OFF -DLIBCXXABI_USE_LLVM_UNWINDER=OFF \
         > "$WORK/libcxx.log" 2>&1 &&
         ninja -C "$WORK/libcxx-build" install-cxx install-cxxabi >> "$WORK/libcxx.log" 2>&1 ||
-        { tail -40 "$WORK/libcxx.log"; exit 1; }
+        step_failed libcxx.log
     mkdir -p "$WORK/libcxx-bin"
     # the libraries only when it links
     printf '#!/bin/sh\nset -- -nostdinc++ -isystem %s/include/c++/v1 "$@"\ncase " $* " in *" -c "*|*" -E "*|*" -S "*) exec clang++ "$@" ;; esac\nexec clang++ "$@" -nostdlib++ %s/lib/libc++.a %s/lib/libc++abi.a\n' \

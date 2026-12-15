@@ -38,13 +38,13 @@ cd "$SRC"
 # the programs: tcc's configure and WLA-DX's CMake take CC from the environment, the
 # tools' makefiles from make's command line
 export CC=cc-static CXX=cxx-static
-make -s -C compiler CC=cc-static > "$WORK/build.log" 2>&1 || { tail -40 "$WORK/build.log"; exit 1; }
+make -s -C compiler CC=cc-static > "$WORK/build.log" 2>&1 || step_failed build.log
 make -s -C compiler install
 make -s -C tools CC=cc-static CXX=cxx-static DATESTRING="$DATE" >> "$WORK/build.log" 2>&1 ||
-    { tail -40 "$WORK/build.log"; exit 1; }
+    step_failed build.log
 make -s -C tools install
 # the library, with the programs just built (the same objects on every host)
-make -s -C pvsneslib >> "$WORK/build.log" 2>&1 || { tail -40 "$WORK/build.log"; exit 1; }
+make -s -C pvsneslib >> "$WORK/build.log" 2>&1 || step_failed build.log
 # the release's tree
 cp -r devkitsnes "$STAGE/"
 mkdir -p "$STAGE/pvsneslib"

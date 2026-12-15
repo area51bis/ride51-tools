@@ -47,7 +47,7 @@ export PATH="/djgpp/bin:$PATH"
 CC="i586-pc-msdosdjgpp-gcc -fdebug-prefix-map=$SRC=/ride51-tools/allegro"
 make lib CC="$CC" TARGET_ARCH_EXCL=i386 -j"$(nproc)" > "$WORK/build.log" 2>&1 &&
     make lib CC="$CC" TARGET_ARCH_EXCL=i386 DEBUGMODE=1 -j"$(nproc)" >> "$WORK/build.log" 2>&1 ||
-    { cp "$WORK/build.log" "$OUT/allegro-build.log"; tail -60 "$WORK/build.log"; exit 1; }
+    step_failed build.log
 mkdir -p "$STAGE/include" "$STAGE/lib"
 cp -R include/allegro.h include/allegro "$STAGE/include/"
 cat > "$STAGE/include/allegro/platform/alplatf.h" <<'END'
@@ -94,7 +94,7 @@ watcom_lib() {   # NAME "C FLAGS" "ASSEMBLER DEFINES": every source into lib/NAM
         *.s) i586-pc-msdosdjgpp-gcc -E -P -x assembler-with-cpp -I. -Iinclude -D__SW_3S \
                  -D__SW_S $3 "$f" -o "$out/s.S" &&
              i586-pc-msdosdjgpp-as -o "$o" "$out/s.S" ;;
-        esac || { cp "$WORK/build.log" "$OUT/allegro-build.log"; tail -60 "$WORK/build.log"; exit 1; }
+        esac || step_failed build.log
         echo "+$(basename "$o")" >> "$out/objects.lbc"
     done
     wlib_create "$STAGE/lib/$name.lib" "$out"
