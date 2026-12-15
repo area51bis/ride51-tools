@@ -11,8 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tool: [m68k-elf]
-        runner: [macos-15-intel, macos-15]
+        tool: [gbdk]
+        runner: [macos-15-intel]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 300
     steps:
@@ -25,6 +25,11 @@ jobs:
           command -v cmake > /dev/null || brew install --quiet cmake
           # binutils makes its manuals (bfd.info) when the archive's dates ask for it
           [ "${{ matrix.tool }}" != m68k-elf ] || brew install --quiet texinfo
+          # SDCC: its parsers, the manuals, Boost's headers and its Subversion tree
+          if [ "${{ matrix.tool }}" = gbdk ]; then
+            brew install --quiet bison flex texinfo boost subversion
+            for p in bison flex texinfo; do echo "$(brew --prefix $p)/bin" >> "$GITHUB_PATH"; done
+          fi
           if [ "${{ matrix.tool }}" = mads ]; then
             # Free Pascal's own installer (Intel and ARM): Homebrew has no Intel package
             curl -sSfL -o fpc.dmg "https://downloads.sourceforge.net/project/freepascal/Mac%20OS%20X/3.2.2/fpc-3.2.2.intelarm64-macosx.dmg"

@@ -95,6 +95,28 @@ fetch() {
     fi
 }
 
+# fetch_svn URL REVISION SHA256 FILE: a Subversion tree as it was at REVISION (svn export,
+# HTTPS), as the tarball FILE (its top directory "svn"): one made the same way every time
+# (names sorted, owner 0, one date), so the pinned SHA-256 says the tree is the one the
+# recipe was made with. For a source published nowhere else at that revision (SDCC's); kept
+# in CACHE as fetch keeps a file.
+fetch_svn() {
+    need subversion tar
+    if [ ! -f "$CACHE/$3" ]; then
+        rm -rf "$WORK/svn"
+        svn export -q --non-interactive -r "$2" "$1" "$WORK/svn"
+        tar --sort=name --owner=0 --group=0 --numeric-owner --mtime='@0' --format=gnu \
+            -C "$WORK" -cf "$WORK/$4" svn
+        rm -rf "$WORK/svn"
+    else
+        cp "$CACHE/$3" "$WORK/$4"
+    fi
+    echo "$3  $WORK/$4" | sha256sum -c -
+    if [ -d "$CACHE" ] && [ ! -f "$CACHE/$3" ]; then
+        cp "$WORK/$4" "$CACHE/$3"
+    fi
+}
+
 # patch DIR NAME: RECIPES/patches/NAME applied to the source in DIR (a fix of
 # ours to a library's source, said in the patch's first lines)
 patch_source() {
