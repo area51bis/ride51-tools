@@ -8,8 +8,8 @@
 # here (fetch_svn), pinned by the SHA-256 of its tarball as made on 2026-12-15, and the
 # patches applied as their workflow applies them (-p0 from the tree's parent, in order). SDCC
 # is configured as theirs (the SM83, Z80 and 6502 ports; no simulator, documents or device
-# libraries), without translations or zstd (sdbinutils takes gettext's and zstd's libraries
-# where it finds them: the authors' macOS x64 build needs Homebrew's); then GBDK's own tools
+# libraries), without translations, zstd or isl (sdbinutils and sdcpp take gettext's, zstd's
+# and isl's libraries where they find them: the authors' macOS x64 build needs Homebrew's); then GBDK's own tools
 # and its libraries are built with it (make: lcc, bankpack, png2asset, ..., gbdk-lib), as its
 # release is. Built here for Linux and macOS x64 (the authors' arm64 build needs only the
 # system).
@@ -47,7 +47,7 @@ cd "$WORK/sdcc-tree/sdcc"
     --disable-ds400-port --disable-pic14-port --disable-pic16-port --disable-hc08-port \
     --disable-s08-port --disable-stm8-port --disable-pdk13-port --disable-pdk14-port \
     --disable-pdk15-port --disable-ucsim --disable-doc --disable-device-lib \
-    --disable-nls --without-zstd \
+    --disable-nls --without-zstd --without-isl \
     > "$WORK/sdcc.log" 2>&1 || { tail -40 "$WORK/sdcc.log"; exit 1; }
 make -j"$(nproc)" >> "$WORK/sdcc.log" 2>&1 || { tail -40 "$WORK/sdcc.log"; exit 1; }
 # SDCC's programs as GBDK's release takes them (SDCCDIR/bin, SDCCDIR/libexec), as the
