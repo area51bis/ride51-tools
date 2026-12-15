@@ -27,7 +27,10 @@ jobs:
           [ "${{ matrix.tool }}" != m68k-elf ] || brew install --quiet texinfo
           # SDCC: its parsers, the manuals, Boost's headers and its Subversion tree
           if [ "${{ matrix.tool }}" = gbdk ]; then
-            brew install --quiet bison flex texinfo boost subversion
+            # on Intel Homebrew builds Subversion's Python from source and may fail to link
+            # its idle (the runner has one): what counts is that svn is there
+            brew install --quiet bison flex texinfo boost subversion || true
+            svn --version --quiet
             for p in bison flex texinfo; do echo "$(brew --prefix $p)/bin" >> "$GITHUB_PATH"; done
           fi
           if [ "${{ matrix.tool }}" = mads ]; then
